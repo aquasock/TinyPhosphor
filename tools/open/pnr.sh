@@ -11,14 +11,24 @@
 # The build stops rather than pretending the published database is enough.
 set -euo pipefail
 
+# Toolchains live in the shared Tang-Build checkout beside this repository;
+# TANG_TOOLS (or OSS_CAD_SUITE / NEXTPNR_HIMBAECHEL / GOWINHOME / PYDEPS)
+# overrides.
+tang_tools=${TANG_TOOLS:-$(cd -- "$(git -C "$(dirname -- "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null)/../Tang-Build/toolchain" 2>/dev/null && pwd)}
+OSS_CAD_SUITE=${OSS_CAD_SUITE:-$tang_tools/oss-cad-suite}
+NEXTPNR_HIMBAECHEL=${NEXTPNR_HIMBAECHEL:-$tang_tools/nextpnr-mathieufro/nextpnr-himbaechel}
+GOWINHOME=${GOWINHOME:-$tang_tools/gowin-1.9.11.03}
+PYDEPS=${PYDEPS:-$tang_tools/pydeps}
+export TANG_TOOLS="$tang_tools" OSS_CAD_SUITE NEXTPNR_HIMBAECHEL GOWINHOME PYDEPS
+
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 netlist=${1:-}
 out=${2:-}
 seed=${3:-1}
-suite=${OSS_CAD_SUITE:-$HOME/oss-cad-suite}
+suite=$OSS_CAD_SUITE
 apycula=${APICULA_FORK:-$(dirname "$root")/apicula-mathieufro}
-pydeps=${PYDEPS:-$HOME/tools/pydeps}
-nextpnr=${NEXTPNR_HIMBAECHEL:-$HOME/tools/nextpnr-mathieufro/nextpnr-himbaechel}
+pydeps=$PYDEPS
+nextpnr=$NEXTPNR_HIMBAECHEL
 device=GW5AST-LV138PG484AC1/I0
 top=${TOP:-tiny_phosphor_player_top}
 cst=${CST:-$root/src/boards/console138k_player.cst}

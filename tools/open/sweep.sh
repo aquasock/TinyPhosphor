@@ -13,6 +13,16 @@
 # accident.  Set SWEEP_APPROVED=1 only when the sweep is intended.
 set -euo pipefail
 
+# Toolchains live in the shared Tang-Build checkout beside this repository;
+# TANG_TOOLS (or OSS_CAD_SUITE / NEXTPNR_HIMBAECHEL / GOWINHOME / PYDEPS)
+# overrides.
+tang_tools=${TANG_TOOLS:-$(cd -- "$(git -C "$(dirname -- "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null)/../Tang-Build/toolchain" 2>/dev/null && pwd)}
+OSS_CAD_SUITE=${OSS_CAD_SUITE:-$tang_tools/oss-cad-suite}
+NEXTPNR_HIMBAECHEL=${NEXTPNR_HIMBAECHEL:-$tang_tools/nextpnr-mathieufro/nextpnr-himbaechel}
+GOWINHOME=${GOWINHOME:-$tang_tools/gowin-1.9.11.03}
+PYDEPS=${PYDEPS:-$tang_tools/pydeps}
+export TANG_TOOLS="$tang_tools" OSS_CAD_SUITE NEXTPNR_HIMBAECHEL GOWINHOME PYDEPS
+
 if [[ "${SWEEP_APPROVED:-0}" != "1" ]]; then
     cat >&2 <<'EOF'
 Seed sweep blocked.
@@ -31,9 +41,9 @@ seeds=${SEEDS:-"1 2 3 4 5 6 7 8"}
 jobs=${SWEEP_JOBS:-4}
 top=tiny_phosphor_player_top
 family=GW5AST-138C
-suite=${OSS_CAD_SUITE:-$HOME/oss-cad-suite}
+suite=$OSS_CAD_SUITE
 apycula=${APICULA_FORK:-$(dirname "$root")/apicula-mathieufro}
-pydeps=${PYDEPS:-$HOME/tools/pydeps}
+pydeps=$PYDEPS
 py=${PY:-$suite/py3bin/python3}
 
 mkdir -p "$out"

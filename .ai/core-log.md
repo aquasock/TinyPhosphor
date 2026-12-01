@@ -1049,3 +1049,42 @@ Entry 27's next steps stand.
 - User Test: N/A
 
 ---
+
+## 29 COMMIT Unreleased 2026-11-30T17:15:36-07:00
+
+#### Coming From:
+
+Unreleased 14ae78f
+
+#### Purpose:
+
+Repoint this project's toolchain references from `/home/vash`, which no longer holds them, into the shared `Tang-Build/toolchain` tree.
+
+#### Outcome:
+
+TinyPhosphor's open-flow build resolves its toolchains again, demonstrated from a stripped environment rather than assumed: `firmware/boot` builds with nothing inherited (`env -i`) after the change, where it had failed on a missing `riscv-none-elf-gcc`. Ten files changed. Six `tools/open/` scripts — `build.sh`, `synth.sh`, `pack.sh`, `pnr.sh`, `sweep.sh` and `ae350_player_sweep.sh` — plus `tools/test_l2_cache.sh` and `tools/open/ae350_player.sh` gained one preamble deriving `tang_tools` from the repository root through `git rev-parse --show-toplevel` and defining `OSS_CAD_SUITE`, `NEXTPNR_HIMBAECHEL`, `GOWINHOME`, `PYDEPS` and, where used, `XPK_BIN` from it, each keeping its own override; `firmware/boot/Makefile` moved its cross compiler to `$(TANG_TOOLS)/xpack-riscv-none-elf-gcc-15.2.0-1/bin` with `TANG_TOOLS` derived from `ROOT`. `tools/open/check_netlist.py`'s error message no longer names `$HOME/oss-cad-suite` as the suite the scripts default to, since they no longer do. One fault of this cycle's own making was found before committing and is worth recording because it would have been silent: `ae350_player.sh` uses `XPK_BIN` for its cross prefix, and the preamble defined that variable only in files where it was already spelled that way, which it was not, so the prefix would have resolved to `/bin/riscv-none-elf-`; the definition was added and the resolved `riscv-none-elf-strip` confirmed present. `.ai/core.md` was not changed. The core-syntax audit re-read `.ai/core.md` and `.ai/core-syntax.md`, inspected the complete `.ai/` diff, confirmed `.ai/core.md` unchanged and that no settled log entry was altered, checked this entry's six sections and their canonical order, prose in Outcome and Next Steps, allowed Status values, and that the log holds 29 of the 100 entries the ring buffer allows.
+
+#### Next Steps:
+
+No reference to `/home/vash` or `~/tools` remains in this repository's scripts, makefiles or Python tools. A full open-flow core build was not run this cycle, only the boot ROM and the toolchain resolution each script performs; the next cycle continues from wherever entry 28 left the player and its cache work.
+
+#### Files Modified:
+
+- firmware/boot/Makefile
+- tools/open/ae350_player.sh
+- tools/open/ae350_player_sweep.sh
+- tools/open/build.sh
+- tools/open/check_netlist.py
+- tools/open/pack.sh
+- tools/open/pnr.sh
+- tools/open/sweep.sh
+- tools/open/synth.sh
+- tools/test_l2_cache.sh
+
+#### Status:
+
+- Build: PASS
+- Deployment: N/A
+- User Test: N/A
+
+---

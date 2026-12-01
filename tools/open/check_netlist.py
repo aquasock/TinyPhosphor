@@ -89,7 +89,7 @@ def main(path: str, top: str, profile: str = "player") -> int:
             print(f"  {name}: {listed[name]}", file=sys.stderr)
         print("these come from the Yosys/slang front end, not from the RTL.  "
               "Rebuild with the suite the scripts default to "
-              "($HOME/oss-cad-suite, Yosys 0.69+260); Yosys 0.69+152 emitted "
+              "(the shared Tang-Build/toolchain suite, Yosys 0.69+260); Yosys 0.69+152 emitted "
               "$buf cells for this design that no seed could place",
               file=sys.stderr)
         return 1

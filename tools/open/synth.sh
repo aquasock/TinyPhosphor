@@ -14,12 +14,22 @@
 # No GowinSynthesis is invoked.  Gowin EDA is needed only to regenerate the
 # GW5AST-138C device database used by nextpnr and Apicula.
 set -euo pipefail
+
+# Toolchains live in the shared Tang-Build checkout beside this repository;
+# TANG_TOOLS (or OSS_CAD_SUITE / NEXTPNR_HIMBAECHEL / GOWINHOME / PYDEPS)
+# overrides.
+tang_tools=${TANG_TOOLS:-$(cd -- "$(git -C "$(dirname -- "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null)/../Tang-Build/toolchain" 2>/dev/null && pwd)}
+OSS_CAD_SUITE=${OSS_CAD_SUITE:-$tang_tools/oss-cad-suite}
+NEXTPNR_HIMBAECHEL=${NEXTPNR_HIMBAECHEL:-$tang_tools/nextpnr-mathieufro/nextpnr-himbaechel}
+GOWINHOME=${GOWINHOME:-$tang_tools/gowin-1.9.11.03}
+PYDEPS=${PYDEPS:-$tang_tools/pydeps}
+export TANG_TOOLS="$tang_tools" OSS_CAD_SUITE NEXTPNR_HIMBAECHEL GOWINHOME PYDEPS
 # comm(1) and sort(1) need byte order, not the locale's collation.
 export LC_ALL=C
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 out=${1:-$root/build/open/synth}
-suite=${OSS_CAD_SUITE:-$HOME/oss-cad-suite}
+suite=$OSS_CAD_SUITE
 top=${TOP:-tiny_phosphor_player_top}
 family=${FAMILY:-gw5a}
 src_list=${SOURCES:-$root/tools/open/sources.f}
